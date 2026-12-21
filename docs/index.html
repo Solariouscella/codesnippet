@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>codesnippet — ServiceNow Incident &amp; Code Snippet CLI</title>
+  <meta name="description" content="Zero-dependency Python CLI tool to organize, search, and share ServiceNow incidents and reusable code snippets directly from your terminal.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="badge-row">
+        <span class="badge">Python 3.10+</span>
+        <span class="badge">Zero Dependencies</span>
+        <span class="badge badge-green">MIT License</span>
+      </div>
+      <h1><span class="prompt">$</span> codesnippet</h1>
+      <p class="subtitle">
+        A fast, local-first Python CLI tool to organize, search, and share
+        ServiceNow incidents and reusable code snippets directly from your terminal.
+      </p>
+      <div class="install-box">
+        <code id="install-cmd">pip install sn-codesnippet</code>
+        <button class="copy-btn" type="button" data-copy="install-cmd">Copy</button>
+      </div>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/Solariouscella/codesnippet">View on GitHub</a>
+        <a class="btn btn-secondary" href="https://github.com/Solariouscella/codesnippet/releases">Releases</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="features">
+      <article class="card">
+        <h3>Zero Runtime Dependencies</h3>
+        <p>Built strictly on the Python 3.10+ standard library (<code>sqlite3</code>, <code>urllib</code>, <code>argparse</code>, <code>json</code>, <code>csv</code>).</p>
+      </article>
+      <article class="card">
+        <h3>Local-First SQLite Storage</h3>
+        <p>Stores snippets in <code>~/.codesnippet/snippets.db</code> with indexed lookups by ID, incident number, and category.</p>
+      </article>
+      <article class="card">
+        <h3>ServiceNow Table API</h3>
+        <p>Sync incidents with Bearer token or Basic auth and post formatted runbooks back as incident work notes.</p>
+      </article>
+      <article class="card">
+        <h3>Portable Sharing</h3>
+        <p>Export and import Markdown runbooks, deduplicated JSON bundles, or CSV spreadsheets in one command.</p>
+      </article>
+    </section>
+
+    <section id="installation">
+      <h2>Installation</h2>
+      <p>Install the package from PyPI once published, or run directly from a local clone:</p>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy="code-install">Copy</button>
+        <pre><code id="code-install"># From PyPI (once published)
+pip install sn-codesnippet
+
+# From source (editable install)
+git clone https://github.com/Solariouscella/codesnippet.git
+cd codesnippet
+pip install -e .
+
+# Run without installing
+PYTHONPATH=src python3 -m codesnippet --help</code></pre>
+      </div>
+    </section>
+
+    <section id="quickstart">
+      <h2>Quickstart</h2>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy="code-quickstart">Copy</button>
+        <pre><code id="code-quickstart"># Add a local incident resolution snippet
+codesnippet add \
+  --title "Restart stuck nginx worker" \
+  --incident INC0010421 \
+  --category network \
+  --priority P2 \
+  --lang bash \
+  --tags "nginx,linux,outage" \
+  --description "Safe reload after clearing stale PID file" \
+  --code "sudo rm -f /run/nginx.pid && sudo systemctl restart nginx"
+
+# List snippets with filters
+codesnippet list --category network --priority P2
+
+# Ranked multi-field search
+codesnippet search "nginx"
+
+# Show a snippet by numeric ID or incident number
+codesnippet show INC0010421
+
+# View store statistics
+codesnippet stats</code></pre>
+      </div>
+    </section>
+
+    <section id="servicenow">
+      <h2>ServiceNow Integration</h2>
+      <p>Configure connection settings with environment variables (or <code>~/.codesnippet/config.json</code>):</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Variable</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>SERVICENOW_INSTANCE</code></td>
+              <td>Instance hostname or URL (e.g. <code>dev12345.service-now.com</code>)</td>
+            </tr>
+            <tr>
+              <td><code>SERVICENOW_TOKEN</code></td>
+              <td>OAuth Bearer token (preferred if set)</td>
+            </tr>
+            <tr>
+              <td><code>SERVICENOW_USER</code></td>
+              <td>Username for Basic authentication</td>
+            </tr>
+            <tr>
+              <td><code>SERVICENOW_PASSWORD</code></td>
+              <td>Password for Basic authentication</td>
+            </tr>
+            <tr>
+              <td><code>CODESNIPPET_DB</code></td>
+              <td>Override local SQLite DB path (default: <code>~/.codesnippet/snippets.db</code>)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy="code-snow">Copy</button>
+        <pre><code id="code-snow"># Pull active P1/P2 incidents
+codesnippet sync --query "active=true^priority<=2" --limit 25
+
+# Pull a single incident by number
+codesnippet sync --number INC0010421
+
+# Share a snippet back to ServiceNow as a work note
+codesnippet share INC0010421 --format markdown --post-to-servicenow</code></pre>
+      </div>
+    </section>
+
+    <section id="sharing">
+      <h2>Export, Share &amp; Import</h2>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy="code-share">Copy</button>
+        <pre><code id="code-share"># Share a single incident as a Markdown runbook
+codesnippet share INC0010421 --format markdown
+
+# Export a filtered category to a JSON bundle
+codesnippet export --category network --format json --output network-runbook.json
+
+# Export all snippets to CSV
+codesnippet export --format csv --output snippets.csv
+
+# Import a JSON bundle (deduplicates by sys_id or incident number)
+codesnippet import network-runbook.json</code></pre>
+      </div>
+    </section>
+
+    <section id="cli-reference">
+      <h2>CLI Reference</h2>
+      <p>Global flags: <code>--db &lt;path&gt;</code>, <code>--version</code>. Both <code>codesnippet</code> and <code>sn-codesnippet</code> invoke the CLI.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Command</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>add</code></td><td>Add a snippet (<code>--title</code>, <code>--code</code>/<code>--file</code>, <code>--incident</code>, <code>--lang</code>, <code>--category</code>, <code>--priority</code>, <code>--tags</code>, <code>--description</code>)</td></tr>
+            <tr><td><code>list</code></td><td>List snippets with optional filters (<code>--tag</code>, <code>--category</code>, <code>--lang</code>, <code>--priority</code>, <code>--source</code>, <code>--limit</code>, <code>--json</code>)</td></tr>
+            <tr><td><code>search &lt;query&gt;</code></td><td>Ranked search across incident numbers, titles, descriptions, code, tags, and categories</td></tr>
+            <tr><td><code>show &lt;identifier&gt;</code></td><td>Display a snippet by numeric ID or incident number (<code>--json</code> supported)</td></tr>
+            <tr><td><code>edit &lt;id&gt;</code></td><td>Update fields on an existing snippet</td></tr>
+            <tr><td><code>delete &lt;identifier&gt;</code></td><td>Delete a snippet by ID or incident number (<code>--yes</code> skips prompt)</td></tr>
+            <tr><td><code>share &lt;identifier&gt;</code></td><td>Format a snippet (<code>markdown</code>, <code>json</code>, <code>csv</code>), write to <code>--output</code>, or <code>--post-to-servicenow</code></td></tr>
+            <tr><td><code>export</code></td><td>Export filtered snippets as <code>markdown</code>, <code>json</code>, or <code>csv</code></td></tr>
+            <tr><td><code>import &lt;file&gt;</code></td><td>Import a JSON bundle, deduplicating by <code>servicenow_sys_id</code> or <code>incident_number</code></td></tr>
+            <tr><td><code>sync</code></td><td>Sync incidents from the ServiceNow Table API into local storage</td></tr>
+            <tr><td><code>stats</code></td><td>Show total count and breakdowns by source, category, priority, and top tags</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>codesnippet &middot; MIT License</span>
+      <a href="https://github.com/Solariouscella/codesnippet">GitHub Repository</a>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.copy-btn').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var target = document.getElementById(button.getAttribute('data-copy'));
+        if (!target || !navigator.clipboard) {
+          return;
+        }
+        navigator.clipboard.writeText(target.textContent.trim()).then(function () {
+          var original = button.textContent;
+          button.textContent = 'Copied';
+          setTimeout(function () {
+            button.textContent = original;
+          }, 1400);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
